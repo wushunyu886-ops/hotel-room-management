@@ -7,7 +7,7 @@
       <el-descriptions-item label="入住日期">{{ record.checkInDate }}</el-descriptions-item>
       <el-descriptions-item label="退房日期">
         <el-date-picker v-model="checkOutDate" type="date" value-format="YYYY-MM-DD"
-          :disabled-date="(d: Date) => dayjs(d).isBefore(dayjs(record.checkInDate), 'day') || dayjs(d).isAfter(dayjs(), 'day')" />
+          :disabled-date="disabledDate" />
       </el-descriptions-item>
       <el-descriptions-item label="居住天数">
         <span class="money">{{ days }} 天</span>
@@ -55,6 +55,12 @@ watch(
     }
   }
 )
+
+/** 日期不可选：早于入住日期、晚于今天 */
+function disabledDate(d: Date) {
+  if (!props.record) return false
+  return dayjs(d).isBefore(dayjs(props.record.checkInDate), 'day') || dayjs(d).isAfter(dayjs(), 'day')
+}
 
 /** 居住天数：不足一天按一天（最少 1 天） */
 const days = computed(() => {

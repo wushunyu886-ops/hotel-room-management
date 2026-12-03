@@ -4,7 +4,7 @@
       <el-button type="primary" :icon="Plus" @click="checkInVisible = true">办理入住</el-button>
     </template>
 
-    <SearchForm :model="query" @search="load" @reset="load">
+    <SearchForm :model="query" @search="load" @reset="onReset">
       <el-form-item label="旅客姓名">
         <el-input v-model="query.guestName" placeholder="姓名" clearable style="width: 140px" />
       </el-form-item>
@@ -73,6 +73,13 @@ const total = ref(0)
 const query = reactive<CheckInQuery>({ pageNum: 1, pageSize: 10, status: 'CHECKED_IN' })
 
 const checkInVisible = ref(false)
+
+/** 重置：清空姓名/房间号后，仍回到默认的在住过滤 */
+function onReset() {
+  query.status = 'CHECKED_IN'
+  query.pageNum = 1
+  load()
+}
 
 async function load() {
   loading.value = true

@@ -1,6 +1,6 @@
 <template>
   <PageContainer title="退房管理">
-    <SearchForm :model="query" @search="load" @reset="load">
+    <SearchForm :model="query" @search="load" @reset="onReset">
       <el-form-item label="旅客姓名">
         <el-input v-model="query.guestName" placeholder="姓名" clearable style="width: 140px" />
       </el-form-item>
@@ -26,7 +26,7 @@
       </el-table-column>
       <el-table-column label="操作" width="120" fixed="right">
         <template #default="{ row }">
-          <el-button link type="danger" @click="openCheckOut(row)">办理退房</el-button>
+          <el-button v-if="row.status === 'CHECKED_IN'" link type="danger" @click="openCheckOut(row)">办理退房</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -67,6 +67,13 @@ const currentRecord = ref<CheckInRecordVO | null>(null)
 function openCheckOut(row: CheckInRecordVO) {
   currentRecord.value = row
   dialogVisible.value = true
+}
+
+/** 重置：清空姓名/房间号后，仍只保留在住过滤 */
+function onReset() {
+  query.status = 'CHECKED_IN'
+  query.pageNum = 1
+  load()
 }
 
 async function load() {
